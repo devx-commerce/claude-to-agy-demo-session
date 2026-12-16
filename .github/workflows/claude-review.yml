@@ -1,11 +1,13 @@
 name: claude-review
 # Headless Claude Code review on demand. Needs the ANTHROPIC_API_KEY secret; manual trigger only.
 on: workflow_dispatch
+permissions:
+  contents: read
 jobs:
   review:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.ref == 'refs/heads/prod' || github.ref == 'refs/heads/production' || github.ref == 'refs/heads/main') && 'gke-x64' || 'gke-x64-spot' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
         with: { node-version: "20" }
       - run: npm install -g @anthropic-ai/claude-code
