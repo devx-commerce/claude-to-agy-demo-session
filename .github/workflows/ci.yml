@@ -6,9 +6,9 @@ permissions:
   contents: read
 jobs:
   unit:
-    # Runs on a self-hosted VM (gha-runner-demo in yash-test-495112) registered to this repo:
+    # Runs on a self-hosted VM registered to this repo, because
     # the org's GKE runners don't serve public repos.
-    # This repo is public: pull requests from forks never run on the org runners.
+    # This repo is public: pull requests from forks never run on that VM.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, yash-vm]
     steps:
