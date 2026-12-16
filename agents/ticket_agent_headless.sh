@@ -35,9 +35,9 @@ if ! python3 agents/gate.py "$ID" > "$OUT/gate.json"; then
 fi
 echo "Gate: $(json "$OUT/gate.json" "d['report']")"
 
-echo "== 3. Review (read-only; uses the code-reviewer subagent if Lab 1 created it)"
-agy -p "Review the change for ticket $ID: run git diff and read the changed files. If a code-reviewer subagent exists,
-use it. Check Decimal/rounding, masked identifiers, audit records, tests, and that the change stays within the ticket.
+echo "== 3. Review (read-only; applies the code-reviewer checklist if Lab 1 created it)"
+agy -p "Review the change for ticket $ID: run git diff and read the changed files. If .agents/agents/code-reviewer.md
+exists, apply its checklist yourself; do not start subagents (this headless turn would end before they report). Check Decimal/rounding, masked identifiers, audit records, tests, and that the change stays within the ticket.
 Approve only if there are no blockers. Do not edit anything. Run one command at a time (no && or |), only: python3 -m unittest, git status, git diff, git log, git show, ls, cat, grep, find, head, wc." \
   --output-format json --json-schema agents/schemas/review.schema.json \
   --settings agents/settings/review.settings.json --print-timeout 10m > "$OUT/review.json"
