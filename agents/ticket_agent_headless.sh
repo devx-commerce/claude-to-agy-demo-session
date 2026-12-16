@@ -13,6 +13,7 @@ need_output() { json "$1" "d['structured_output']" >/dev/null 2>&1 || { echo "No
 echo "== 0. Branch (the script does git, never the agent)"
 [ -d .git ] || { git init -q && git add -A && git commit -qm "Baseline before $ID"; }
 git checkout -q -B "ticket/$ID"
+python3 agents/ticket_files.py snapshot "$ID"   # so the commit holds only what the agent changes
 
 echo "== 1. Intake + fix"
 agy -p "You are fixing ticket $ID. Read tickets/$ID.json and follow its acceptance criteria exactly.
@@ -51,7 +52,9 @@ read -r -p "Type 'approve' to commit: " ANSWER
 [ "$ANSWER" = "approve" ] || { echo "Not approved. Changes left uncommitted on ticket/$ID."; exit 2; }
 
 echo "== 5. Release: local commit + PR description, then the pull request (needs gh)"
-git add -A   # out/ is git-ignored
+CHANGED=$(python3 agents/ticket_files.py changed "$ID")   # only the agent's files, not earlier labs' work
+[ -n "$CHANGED" ] || { echo "The agent changed no files. Nothing to commit."; exit 1; }
+echo "$CHANGED" | while IFS= read -r f; do git add -A -- "$f"; done
 git commit -qm "$ID: $(json "$OUT/fix.json" "d['structured_output']['summary']")"
 python3 - "$ID" "$OUT" <<'PY'
 import json, sys

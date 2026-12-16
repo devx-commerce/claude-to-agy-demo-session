@@ -163,6 +163,7 @@ def start_branch() -> None:
     if not (REPO / ".git").exists():
         git("init", "-q"); git("add", "-A"); git("commit", "-qm", f"Baseline before {TICKET_ID}")
     git("checkout", "-q", "-B", f"ticket/{TICKET_ID}")
+    subprocess.run([sys.executable, str(REPO / "agents" / "ticket_files.py"), "snapshot", TICKET_ID], cwd=REPO, check=True)
     print("On branch", git("branch", "--show-current"))
 
 
@@ -206,7 +207,12 @@ def release(fix: FixResult, review: Review, report: str) -> None:
     if input("Type 'approve' to commit: ").strip() != "approve":
         print(f"Not approved. Changes left uncommitted on ticket/{TICKET_ID}.")
         return
-    git("add", "-A")  # out/ is git-ignored
+    changed = subprocess.run([sys.executable, str(REPO / "agents" / "ticket_files.py"), "changed", TICKET_ID],
+                             cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
+    if not changed:
+        print("The agent changed no files. Nothing to commit.")
+        return
+    git("add", "-A", "--", *changed)  # only the agent's files, not earlier labs' work
     git("commit", "-qm", f"{TICKET_ID}: {fix.summary}")
     lines = [f"# {TICKET_ID}: {fix.summary}", "", f"**Root cause:** {fix.root_cause}", "",
              "**Files changed:** " + ", ".join(fix.files_changed), "**Tests added:** " + ", ".join(fix.tests_added),
