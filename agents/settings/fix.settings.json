@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "command(python -m unittest)",
+      "command(python3 -m unittest)",
+      "command(git diff)",
+      "command(ls)",
+      "command(grep)",
+      "command(cat)"
+    ],
+    "deny": [
+      "command(git push)",
+      "command(git commit)",
+      "command(curl)",
+      "command(rm -rf)",
+      "command(pip)"
+    ]
+  }
+}

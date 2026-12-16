@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "properties": {
+    "approved": {
+      "type": "boolean"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "should-fix",
+              "nit"
+            ]
+          }
+        },
+        "required": [
+          "file",
+          "issue",
+          "severity"
+        ]
+      }
+    }
+  },
+  "required": [
+    "approved",
+    "findings"
+  ]
+}

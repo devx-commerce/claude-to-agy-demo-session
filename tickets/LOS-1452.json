@@ -1,0 +1,18 @@
+{
+  "id": "LOS-1452",
+  "type": "bug",
+  "priority": "P1",
+  "title": "Eligibility check accepts negative existing EMIs",
+  "reported_by": "Credit Risk",
+  "description": "A branch user entered an existing EMI of -21,500 by mistake for a salaried personal-loan applicant (income 48,000, proposed EMI 9,000). FOIR came out as -0.26 and the applicant showed as eligible. With the correct +21,500 the FOIR is 0.64, above the 0.50 cap, so the applicant is not eligible. Negative EMIs must be rejected.",
+  "acceptance_criteria": [
+    "lending.eligibility.foir() raises ValueError when existing_emis or proposed_emi is negative, with a message a branch user understands (mention EMI).",
+    "GET /v1/eligibility returns 400 for a negative EMI (api/server.py already maps ValueError to 400).",
+    "Add regression tests named test_los_1452_... in tests/test_eligibility.py.",
+    "Zero existing EMIs stay valid. Existing tests keep passing; the LOS-1423 failure is known and out of scope."
+  ],
+  "files_hint": [
+    "lending/eligibility.py",
+    "tests/test_eligibility.py"
+  ]
+}

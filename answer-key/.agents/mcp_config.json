@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "loan-api": {
+      "serverUrl": "http://127.0.0.1:8001/mcp",
+      "enabledTools": [
+        "calculate_emi",
+        "check_eligibility",
+        "list_applications",
+        "get_application"
+      ]
+    },
+    "repo-docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./docs"
+      ]
+    }
+  }
+}

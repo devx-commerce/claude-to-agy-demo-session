@@ -1,0 +1,41 @@
+{
+  "mcpServers": {
+    "loan-api": {
+      "type": "http",
+      "url": "http://127.0.0.1:8001/mcp"
+    },
+    "kyc-vault": {
+      "type": "http",
+      "url": "http://127.0.0.1:8003/mcp"
+    },
+    "repo-docs": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./docs"
+      ]
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    },
+    "los-postgres": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "${LOS_READONLY_DB_URL}"
+      ]
+    },
+    "credit-bureau-sandbox": {
+      "type": "sse",
+      "url": "http://127.0.0.1:8002/sse"
+    }
+  }
+}

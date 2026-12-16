@@ -1,0 +1,16 @@
+name: claude-review
+# Headless Claude Code review on demand. Needs the ANTHROPIC_API_KEY secret; manual trigger only.
+on: workflow_dispatch
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: >
+          claude -p "Run the unit tests and report passed, failed and the names of failing tests"
+          --output-format json --allowedTools "Bash(python -m unittest:*)"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

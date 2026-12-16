@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "root_cause": {
+      "type": "string"
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tests_added": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "string",
+      "description": "One line, business language, for the commit message"
+    }
+  },
+  "required": [
+    "root_cause",
+    "files_changed",
+    "tests_added",
+    "summary"
+  ]
+}

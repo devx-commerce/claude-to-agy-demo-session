@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "command(git diff)",
+      "command(git status)",
+      "command(cat)",
+      "command(grep)"
+    ],
+    "deny": [
+      "write_file(*)",
+      "command(git commit)",
+      "command(git push)"
+    ]
+  }
+}

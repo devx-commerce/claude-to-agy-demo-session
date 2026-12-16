@@ -1,0 +1,20 @@
+[
+  {"application_id": "APP-2026-000184", "product": "HL-RETAIL-IN", "status": "UNDER_REVIEW", "branch": "BLR-KORAMANGALA",
+   "applicant": "Synthetic Applicant 01", "pan": "AAAPZ1001K", "monthly_income": 185000, "existing_emis": 22000,
+   "amount": 7500000, "rate_pct": 8.5, "tenure_months": 300},
+  {"application_id": "APP-2026-000191", "product": "PL-SALARIED-IN", "status": "APPROVED", "branch": "CHN-GUINDY",
+   "applicant": "Synthetic Applicant 02", "pan": "AAAPZ1002L", "monthly_income": 92000, "existing_emis": 31000,
+   "amount": 600000, "rate_pct": 12.75, "tenure_months": 48},
+  {"application_id": "APP-2026-000203", "product": "PL-SALARIED-IN", "status": "REJECTED", "branch": "CHN-OMR",
+   "applicant": "Synthetic Applicant 03", "pan": "AAAPZ1003M", "monthly_income": 48000, "existing_emis": 21500,
+   "amount": 350000, "rate_pct": 14.0, "tenure_months": 36, "reject_reason": "FOIR_ABOVE_CAP"},
+  {"application_id": "APP-2026-000217", "product": "HL-RETAIL-IN", "status": "DISBURSED", "branch": "BLR-WHITEFIELD",
+   "applicant": "Synthetic Applicant 04", "pan": "AAAPZ1004N", "monthly_income": 310000, "existing_emis": 0,
+   "amount": 12000000, "rate_pct": 8.35, "tenure_months": 240},
+  {"application_id": "APP-2026-000225", "product": "AUTO-MURABAHA-AE", "status": "UNDER_REVIEW", "branch": "DXB-DEIRA",
+   "applicant": "Synthetic Applicant 05", "emirates_id": "784-1988-1234567-1", "monthly_income": 28000, "existing_emis": 4500,
+   "amount": 145000, "rate_pct": 3.99, "tenure_months": 48},
+  {"application_id": "APP-2026-000232", "product": "AUTO-MURABAHA-AE", "status": "APPROVED", "branch": "AUH-KHALIDIYA",
+   "applicant": "Synthetic Applicant 06", "emirates_id": "784-1992-7654321-4", "monthly_income": 41000, "existing_emis": 0,
+   "amount": 210000, "rate_pct": 3.75, "tenure_months": 60}
+]

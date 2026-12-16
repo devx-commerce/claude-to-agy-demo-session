@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "local_servers": [
+      { "id": "repo-docs", "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "./docs"] }
+    ],
+    "remote_servers": [
+      { "id": "loan-api", "url": "http://127.0.0.1:8001/mcp" }
+    ]
+  }
+}

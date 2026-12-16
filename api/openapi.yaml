@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: Loan Origination Internal API
+  version: "2.4.0"
+  description: Internal API used by branch, portal and underwriting tools. Synthetic workshop copy.
+servers: [{url: "http://127.0.0.1:8000"}]
+paths:
+  /v1/emi:
+    get:
+      operationId: calculate_emi
+      summary: Calculate the monthly instalment (reducing balance)
+      parameters:
+        - {name: principal, in: query, required: true, schema: {type: number}, description: Loan amount}
+        - {name: annual_rate, in: query, required: true, schema: {type: number}, description: Annual rate in percent}
+        - {name: months, in: query, required: true, schema: {type: integer}, description: Tenure in months}
+      responses: {"200": {description: EMI}}
+  /v1/eligibility:
+    get:
+      operationId: check_eligibility
+      summary: FOIR-based eligibility for a product
+      parameters:
+        - {name: product, in: query, required: true, schema: {type: string, enum: [HL-RETAIL-IN, PL-SALARIED-IN, AUTO-MURABAHA-AE]}}
+        - {name: income, in: query, required: true, schema: {type: number}}
+        - {name: existing_emis, in: query, required: false, schema: {type: number}}
+        - {name: proposed_emi, in: query, required: true, schema: {type: number}}
+      responses: {"200": {description: Eligibility result}}
+  /v1/applications:
+    get:
+      operationId: list_applications
+      summary: List loan applications (identifiers masked)
+      parameters:
+        - {name: status, in: query, required: false, schema: {type: string, enum: [UNDER_REVIEW, APPROVED, REJECTED, DISBURSED]}}
+      responses: {"200": {description: Applications}}
+  /v1/applications/{id}:
+    get:
+      operationId: get_application
+      summary: Get one application (PAN / Emirates ID masked)
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {"200": {description: Application}, "404": {description: Not found}}
+  /v1/applications/{id}/approve:
+    post:
+      operationId: approve_application
+      summary: WRITE - approve an application (credit decision)
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {"200": {description: Approved}}
+  /v1/customers/{id}:
+    delete:
+      operationId: delete_customer
+      summary: DESTRUCTIVE - permanently delete a customer record
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {"200": {description: Deleted}}
