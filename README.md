@@ -54,10 +54,12 @@ Ticket `tickets/LOS-1452.json`: the eligibility check accepts negative EMIs. The
 | | Headless (`agy -p`) | SDK (`google-antigravity`) |
 |---|---|---|
 | Run | `bash agents/ticket_agent_headless.sh LOS-1452` | `python agents/ticket_agent_sdk.py LOS-1452`, or step by step in `runbooks/ticket_to_pr_sdk.ipynb` |
-| Needs | `agy` signed in once | `pip install -r requirements-agents.txt` + `gcloud auth application-default login` + `GOOGLE_CLOUD_PROJECT` (or `GEMINI_API_KEY`) |
+| Needs | `agy` signed in once, `gh auth login` for the PR | `pip install -r requirements-agents.txt` + `gcloud auth application-default login` + `GOOGLE_CLOUD_PROJECT` (or `GEMINI_API_KEY`) |
 | Guardrails | `agents/settings/*.settings.json` permissions, repo hooks and rules from Lab 1 | Policies, a Python hook, a call budget |
 | Typed result | `--json-schema agents/schemas/*.json` | `response_schema` (Pydantic) |
 
 Both use `agents/gate.py` to re-run the tests and the ticket's acceptance check independently, ask a person to approve,
-then commit on `ticket/LOS-1452` and write `out/LOS-1452/PR.md`. Nothing is pushed. Expected fix: `answer-key/tickets/LOS-1452/`.
+then commit on `ticket/LOS-1452`, write `out/LOS-1452/PR.md`, and open a pull request with `agents/open_pr.sh`
+(needs `gh auth login`; without write access it pushes to your fork; without `gh` it stops at `PR.md`). The agent itself never pushes.
+Expected fix: `answer-key/tickets/LOS-1452/`.
 Check the SDK configs without calling a model: `python agents/ticket_agent_sdk.py --check`.
