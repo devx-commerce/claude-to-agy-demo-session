@@ -24,13 +24,18 @@ case "$(gh repo view "$UPSTREAM" --json viewerPermission --jq .viewerPermission)
   ADMIN|MAINTAIN|WRITE)
     REMOTE=origin; HEAD="$BRANCH" ;;
   *)  # No write access: push to your own fork and open the PR from there.
-    run gh repo fork "$UPSTREAM" --remote --remote-name fork >/dev/null 2>&1 || true
+    run gh repo fork "$UPSTREAM" --clone=false            # reuses your fork if you already have one
     git remote get-url fork >/dev/null 2>&1 || run git remote add fork "https://github.com/$LOGIN/${UPSTREAM#*/}.git"
     REMOTE=fork; HEAD="$LOGIN:$BRANCH" ;;
 esac
 
 # Your own branch: 7.2 redoes the fix from scratch, so overwrite what 7.1 pushed (the open PR updates).
-run git push -u --force "$REMOTE" "HEAD:refs/heads/$BRANCH"
+# A new fork can take a few seconds before it accepts pushes, so retry a few times.
+for try in 1 2 3 4 5 6; do
+  run git push -u --force "$REMOTE" "HEAD:refs/heads/$BRANCH" && break
+  [ "$try" = 6 ] && { echo "Could not push to $REMOTE."; exit 1; }
+  echo "Push failed, retrying in 5s..."; sleep 5
+done
 if URL=$(gh pr view "$HEAD" --repo "$UPSTREAM" --json url --jq .url 2>/dev/null); then
   echo "A pull request is already open: $URL"
 else
