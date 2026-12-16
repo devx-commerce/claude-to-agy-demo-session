@@ -62,10 +62,23 @@ def _command_ok(args: dict, allowed: tuple) -> bool:
     return not chained and any(cmd == a or cmd.startswith(a + " ") for a in allowed)
 
 
-def command_policies(allowed: tuple) -> list:
-    """File tools stay in the repo; run_command only for the allowed prefixes."""
+def _outside_repo(args: dict) -> bool:
+    """True if a file tool targets a path outside the repo (relative paths are inside the workspace)."""
+    for value in args.values():
+        if isinstance(value, str) and value.startswith(("/", "~", "file://")):
+            target = pathlib.Path(os.path.expanduser(value.removeprefix("file://"))).resolve()
+            if not target.is_relative_to(REPO):
+                return True
+    return False
+
+
+def command_policies(allowed: tuple, file_tools: tuple, tools: tuple = ()) -> list:
+    """Policies are fail-closed: every tool the agent may use needs an allow rule.
+    File tools stay in the repo; run_command only for the allowed prefixes.
+    (policy.workspace_only() is not used: in SDK 0.1.24 it denies every file tool.)"""
     return [
-        *policy.workspace_only([str(REPO)]),
+        *[policy.deny(t, when=_outside_repo, reason="Only files inside the repo.") for t in file_tools],
+        *[policy.allow(t) for t in (*file_tools, *tools, "finish")],
         policy.allow("run_command", when=lambda a: _command_ok(a, allowed)),
         policy.deny("run_command", when=lambda a: not _command_ok(a, allowed),
                     reason="Only these commands are allowed: " + ", ".join(allowed)),
@@ -125,7 +138,7 @@ def fixer_config() -> LocalAgentConfig:
                              "and .agents/rules. Make the smallest change that meets the acceptance criteria. "
                              "Never commit, push or install anything."),
         tools=[get_ticket],
-        policies=command_policies(SAFE_COMMANDS),
+        policies=command_policies(SAFE_COMMANDS, ("view_file", "create_file", "edit_file"), tools=("get_ticket",)),
         hooks=[stay_in_scope, audit],
         capabilities=CapabilitiesConfig(
             enabled_tools=[BuiltinTools.VIEW_FILE, BuiltinTools.CREATE_FILE, BuiltinTools.EDIT_FILE,
@@ -141,7 +154,7 @@ def reviewer_config() -> LocalAgentConfig:
         **model_access(),
         workspaces=[str(REPO)],
         system_instructions=reviewer_instructions(),
-        policies=command_policies(READ_ONLY_COMMANDS),
+        policies=command_policies(READ_ONLY_COMMANDS, ("view_file",)),
         hooks=[audit],
         capabilities=CapabilitiesConfig(
             enabled_tools=[BuiltinTools.VIEW_FILE, BuiltinTools.RUN_COMMAND, BuiltinTools.FINISH],
