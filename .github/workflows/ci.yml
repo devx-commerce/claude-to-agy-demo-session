@@ -6,11 +6,11 @@ permissions:
   contents: read
 jobs:
   unit:
-    # The devx-commerce org runs its own GKE runners (GitHub-hosted ones are not available there).
-    # main gets the on-demand lane, every other branch the spot lane.
+    # Runs on a self-hosted VM (gha-runner-demo in yash-test-495112) registered to this repo:
+    # the org's GKE runners don't serve public repos.
     # This repo is public: pull requests from forks never run on the org runners.
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ${{ (github.ref == 'refs/heads/prod' || github.ref == 'refs/heads/production' || github.ref == 'refs/heads/main') && 'gke-x64' || 'gke-x64-spot' }}
+    runs-on: [self-hosted, yash-vm]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
