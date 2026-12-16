@@ -29,7 +29,8 @@ case "$(gh repo view "$UPSTREAM" --json viewerPermission --jq .viewerPermission)
     REMOTE=fork; HEAD="$LOGIN:$BRANCH" ;;
 esac
 
-run git push -u "$REMOTE" "HEAD:refs/heads/$BRANCH"
+# Your own branch: 7.2 redoes the fix from scratch, so overwrite what 7.1 pushed (the open PR updates).
+run git push -u --force "$REMOTE" "HEAD:refs/heads/$BRANCH"
 if URL=$(gh pr view "$HEAD" --repo "$UPSTREAM" --json url --jq .url 2>/dev/null); then
   echo "A pull request is already open: $URL"
 else
