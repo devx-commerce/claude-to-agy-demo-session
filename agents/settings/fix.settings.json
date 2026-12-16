@@ -6,7 +6,13 @@
       "command(git diff)",
       "command(ls)",
       "command(grep)",
-      "command(cat)"
+      "command(cat)",
+      "command(git status)",
+      "command(git log)",
+      "command(git show)",
+      "command(find)",
+      "command(head)",
+      "command(wc)"
     ],
     "deny": [
       "command(git push)",

@@ -4,7 +4,15 @@
       "command(git diff)",
       "command(git status)",
       "command(cat)",
-      "command(grep)"
+      "command(grep)",
+      "command(git log)",
+      "command(git show)",
+      "command(ls)",
+      "command(python -m unittest)",
+      "command(python3 -m unittest)",
+      "command(find)",
+      "command(head)",
+      "command(wc)"
     ],
     "deny": [
       "write_file(*)",

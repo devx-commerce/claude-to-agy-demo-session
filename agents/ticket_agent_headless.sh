@@ -7,6 +7,8 @@ ID="${1:-LOS-1452}"
 TAG=$(echo "${ID//-/_}" | tr '[:upper:]' '[:lower:]')
 OUT="out/$ID"; mkdir -p "$OUT"
 json() { python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2], {}, {'d': d}))" "$@"; }
+# Stop if an agent turn ended without the structured answer (for example a denied command or a subagent still running).
+need_output() { json "$1" "d['structured_output']" >/dev/null 2>&1 || { echo "No structured answer in $1:"; json "$1" "d.get('response') or d.get('denied_actions')"; exit 1; }; }
 
 echo "== 0. Branch (the script does git, never the agent)"
 [ -d .git ] || { git init -q && git add -A && git commit -qm "Baseline before $ID"; }
@@ -15,17 +17,20 @@ git checkout -q -B "ticket/$ID"
 echo "== 1. Intake + fix"
 agy -p "You are fixing ticket $ID. Read tickets/$ID.json and follow its acceptance criteria exactly.
 Change only the files you need, add regression tests named test_${TAG}_..., then run
-python -m unittest discover -s tests -t . (the LOS-1423 failure is known; ignore it). Do not commit." \
+python -m unittest discover -s tests -t . (the LOS-1423 failure is known; ignore it). Do not commit.
+Do not call subagents: a separate review step runs after you. Run one command at a time (no && or |), only: python3 -m unittest, git status, git diff, git log, git show, ls, cat, grep, find, head, wc." \
   --output-format json --json-schema agents/schemas/fix.schema.json \
   --settings agents/settings/fix.settings.json --mode accept-edits --print-timeout 15m > "$OUT/fix.json"
+need_output "$OUT/fix.json"
 CONV=$(json "$OUT/fix.json" "d['conversation_id']")
 
 echo "== 2. Independent gate (one retry with the failure)"
 if ! python3 agents/gate.py "$ID" > "$OUT/gate.json"; then
   echo "Gate failed: $(json "$OUT/gate.json" "d['report']") -> asking the agent to fix it"
-  agy -p "An independent check failed: $(json "$OUT/gate.json" "d['report']"). Fix it and rerun the tests." \
+  agy -p "An independent check failed: $(json "$OUT/gate.json" "d['report']"). Fix it and rerun the tests. Do not call subagents. Run one command at a time (no && or |), only: python3 -m unittest, git status, git diff, git log, git show, ls, cat, grep, find, head, wc." \
     --conversation "$CONV" --output-format json --json-schema agents/schemas/fix.schema.json \
     --settings agents/settings/fix.settings.json --mode accept-edits --print-timeout 15m > "$OUT/fix.json"
+  need_output "$OUT/fix.json"
   python3 agents/gate.py "$ID" > "$OUT/gate.json" || { echo "Gate failed twice. Stopping."; cat "$OUT/gate.json"; exit 1; }
 fi
 echo "Gate: $(json "$OUT/gate.json" "d['report']")"
@@ -33,9 +38,10 @@ echo "Gate: $(json "$OUT/gate.json" "d['report']")"
 echo "== 3. Review (read-only; uses the code-reviewer subagent if Lab 1 created it)"
 agy -p "Review the change for ticket $ID: run git diff and read the changed files. If a code-reviewer subagent exists,
 use it. Check Decimal/rounding, masked identifiers, audit records, tests, and that the change stays within the ticket.
-Approve only if there are no blockers. Do not edit anything." \
+Approve only if there are no blockers. Do not edit anything. Run one command at a time (no && or |), only: python3 -m unittest, git status, git diff, git log, git show, ls, cat, grep, find, head, wc." \
   --output-format json --json-schema agents/schemas/review.schema.json \
   --settings agents/settings/review.settings.json --print-timeout 10m > "$OUT/review.json"
+need_output "$OUT/review.json"
 
 echo "== 4. Human approval"
 git --no-pager diff --stat
